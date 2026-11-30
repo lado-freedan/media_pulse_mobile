@@ -11,7 +11,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import apiClient from '../api/client';
 
-export default function LoginScreen({ onLoginSuccess }) {
+export default function LoginScreen({ onLoginSuccess , onNavigateRegister }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -79,6 +79,12 @@ export default function LoginScreen({ onLoginSuccess }) {
           <Text style={styles.buttonText}>enter to studio</Text>
         )}
       </TouchableOpacity>
+
+      <TouchableOpacity onPress={onNavigateRegister} style={styles.linkBtn}>
+        <Text style={styles.linkText}>
+          Don't have an account? Create One
+        </Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -124,5 +130,13 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  linkBtn: {
+    marginTop: 18,
+    alignItems: 'center',
+  },
+  linkText: {
+    color: '#38bdf8',
+    fontSize: 14,
   },
 });

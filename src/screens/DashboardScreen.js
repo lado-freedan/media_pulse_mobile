@@ -13,6 +13,7 @@ import {
 import * as DocumentPicker from 'expo-document-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import apiClient from '../api/client';
+import Metronome from '../components/Metronome';
 
 export default function DashboardScreen({ onLogout }) {
   const [profile, setProfile] = useState(null);
@@ -253,6 +254,9 @@ export default function DashboardScreen({ onLogout }) {
           </TouchableOpacity>
         </View>
       </View>
+
+      {/* Studio Metronome */}
+      <Metronome externalBpm={selectedSong?.bpm} />
 
       {/* Selected Song Analysis */}
       {selectedSong && (
