@@ -14,6 +14,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import apiClient from '../api/client';
 import Metronome from '../components/Metronome';
+import StudioTabPlayer from '../components/StudioTabPlayer';
 
 export default function DashboardScreen({ onLogout }) {
   const [profile, setProfile] = useState(null);
@@ -258,71 +259,25 @@ export default function DashboardScreen({ onLogout }) {
       {/* Studio Metronome */}
       <Metronome externalBpm={selectedSong?.bpm} />
 
-      {/* Selected Song Analysis */}
-      {selectedSong && (
-        <View style={styles.card}>
-            <View style={styles.songHeaderRow}>
-                <Text style={[styles.cardTitle, { flex: 1, marginBottom: 0}]} numberOfLines={1}>
-                    {selectedSong.title || `Track #${selectedSong.id}`}
-                </Text>
-                {profile?.is_pro && (
-                    <TouchableOpacity
-                        style={styles.reprocessBtn}
-                        onPress={() => handleReprocess(selectedSong.id)}
-                    >
-                        <Text style={styles.reprocessText}>Reprocess</Text>
-                    </TouchableOpacity>
-                )}
-            </View>
-            {selectedSong.error_message ? (
-                <Text style={styles.errorText}>Error: {selectedSong.error_message}</Text>
-            ) : null}
-          <View style={styles.metaRow}>
-            <Text style={styles.metaPill}>BPM: {selectedSong.bpm ? Math.round(selectedSong.bpm) : '-'}</Text>
-            <Text style={styles.metaPill}>Key: {selectedSong.musical_key || '-'}</Text>
-            <Text style={styles.metaPill}>Status: {selectedSong.status}</Text>
-          </View>
-
-          {/* Transpose Controls */}
-          <View style={styles.transposeRow}>
-            <Text style={styles.muted}>Transpose: {transpose > 0 ? `+${transpose}` : transpose}</Text>
-            <View style={{ flexDirection: 'row' }}>
-              <TouchableOpacity
-                style={styles.stepBtn}
-                onPress={() => fetchSongDetail(selectedSong.id, transpose - 1)}
-              >
-                <Text style={styles.btnText}>-1</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.stepBtn}
-                onPress={() => fetchSongDetail(selectedSong.id, 0)}
-              >
-                <Text style={styles.btnText}>0</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.stepBtn}
-                onPress={() => fetchSongDetail(selectedSong.id, transpose + 1)}
-              >
-                <Text style={styles.btnText}>+1</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {/* Chords Timeline */}
-          <Text style={styles.sectionTitle}>Chords Timeline:</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 14 }}>
-            {(selectedSong.chords || []).map((c, idx) => (
-              <View key={idx} style={styles.chordBadge}>
-                <Text style={styles.chordName}>{c.chord_name}</Text>
-                <Text style={styles.timeText}>{Number(c.start_time).toFixed(1)}s</Text>
-              </View>
-            ))}
-          </ScrollView>
-
-          {/* Guitar Tablature */}
-          {renderGuitarTab(selectedSong.melody_notes)}
-        </View>
-      )}
+      {/* Selected Song Analysis & Synchronized 6-String Tab Player */}
+      {selectedSong ? (
+        <StudioTabPlayer
+          song={selectedSong}
+          isPro={Boolean(profile?.is_pro)}
+          transpose={transpose}
+          onTransposeChange={(step) => {
+            setTranspose(step);
+            fetchSongDetail(selectedSong.id, step);
+          }}
+          onReprocess={() => handleReprocess(selectedSong.id)}
+          onUpgradePress={() =>
+            Alert.alert(
+              'Pro Plan',
+              'Pro plan unlocks unlimited daily analyses and synchronized 6-string guitar tablature.'
+            )
+          }
+        />
+      ) : null}
 
       {/* Songs List */}
       <Text style={styles.listHeading}>Analysis History (Pull down to refresh)</Text>
